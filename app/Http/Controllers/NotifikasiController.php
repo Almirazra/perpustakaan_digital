@@ -65,6 +65,22 @@ class NotifikasiController extends Controller
 
         return back()->with('success', "{$jumlah} notifikasi ditandai sudah dibaca");
     }
+    public function tandaiDibaca(Request $request, Notifikasi $notifikasi): RedirectResponse
+{
+    $user = $request->user();
+
+    // Admin boleh menandai notifikasi apa pun; siswa hanya miliknya sendiri
+    if ($user->role !== 'admin') {
+        $nis = explode('@', $user->email)[0];
+        $siswa = Siswa::where('nis', $nis)->first();
+
+        abort_unless($siswa && $siswa->id === $notifikasi->siswa_id, 403);
+    }
+
+    $notifikasi->tandaiDibaca();
+
+    return back()->with('success', 'Notifikasi ditandai sudah dibaca.');
+}
 
     public function create()
     {

@@ -33,30 +33,46 @@
                 </thead>
                 <tbody>
                     @foreach ($peminjamans as $p)
-                        @php $telat = $p->status === 'dipinjam' && $p->tanggal_kembali->lt(today()); @endphp
+                        @php
+
+                        // Amankan dengan pengecekan apakah tanggalnya ada atau tidak
+                        $tglJatuhTempo = $p->tanggal_pengembalian ? \Carbon\Carbon::parse($p->tanggal_pengembalian) : null;
+                        $terlambat = $tglJatuhTempo ? now()->gt($tglJatuhTempo) : false;
+                        @endphp
                         <tr>
                             <td>{{ $loop->iteration }}</td>
                             <td>{{ $p->siswa->nama_lengkap }}</td>
                             <td>{{ $p->buku->judul }}</td>
-                            <td>{{ $p->tanggal_peminjaman->format('d/m/Y H:i:s') }}</td>
-                            <td>{{ $p->tanggal_kembali->format('d/m/Y H:i:s') }}</td>
+                            <td>{{ $p->tanggal_peminjaman ? \Carbon\Carbon::parse($p->tanggal_peminjaman)->format('d/m/Y') : '-' }}</td>
+                            <td>{{ $p->tanggal_kembali ? \Carbon\Carbon::parse($p->tanggal_kembali)->format('d/m/Y H:i:s') : '-' }}</td>
                             <td>{{ $p->jumlah }}</td>
                             <td>
                                 @if ($p->status === 'dikembalikan')
                                     <span class="badge bg-success">Dikembalikan</span>
-                                @elseif ($telat)
+                                @elseif ($p->status === 'pending')
+                                    <span class="badge bg-secondary text-white">Menunggu Konfirmasi</span>
+                                @elseif ($terlambat)
                                     <span class="badge bg-danger">Terlambat</span>
                                 @else
                                     <span class="badge bg-warning text-dark">Dipinjam</span>
                                 @endif
                             </td>
                             <td>
-                                @if (in_array($p->status, ['dipinjam', 'terlambat']))
+                                @if ($p->status === 'pending')
+                                    {{-- Tombol untuk Admin menyetujui pengembalian siswa --}}
+                                    <form action="{{ route('peminjaman.konfirmasi', $p->id) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="btn btn-primary btn-sm" onclick="return confirm('Setujui pengembalian buku ini?')">
+                                            Konfirmasi
+                                        </button>
+                                    </form>
+                                @elseif (in_array($p->status, ['dipinjam', 'terlambat']))
                                     <form action="{{ route('pengembalian.store', $p->id) }}" method="POST" class="d-inline">
-                                 @csrf
-                                    <button type="submit" class="btn btn-outline-primary btn-sm">Kembalikan</button>
-                                        </form>
-                                    @else
+                                        @csrf
+                                        <button type="submit" class="btn btn-outline-primary btn-sm">Kembalikan</button>
+                                    </form>
+                                @else
                                     <button type="button" class="btn btn-outline-danger btn-sm btn-hapus"
                                             data-url="{{ route('peminjaman.destroy', $p) }}"
                                             data-nama="{{ $p->siswa->nama_lengkap }}">

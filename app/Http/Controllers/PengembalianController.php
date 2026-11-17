@@ -28,7 +28,7 @@ class PengembalianController extends Controller
 
         // Tanggal pengembalian hari ini (atau dari request jika ada input khusus)
       $tanggalPengembalian = Carbon::now();
-      $tanggalJatuhTempo = Carbon::parse($peminjaman->tanggal_kembali)->startOfDay();
+      $tanggalJatuhTempo = Carbon::parse($peminjaman->tanggal_pengembalian)->startOfDay();
 
       $keterlambatan = 0;
       $denda = 0;

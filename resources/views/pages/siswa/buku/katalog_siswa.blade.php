@@ -96,7 +96,7 @@
             </div>
         </div>
 
-        {{-- BAGIAN KANAN: DETAIL BUKU (col-lg-4) --}}
+        {{-- BAGIAN KANAN: DETAIL BUKU & FORM PINJAM (col-lg-4) --}}
         <div class="col-lg-4">
             <div class="card border shadow-sm">
                 <div class="card-header bg-dark text-white py-3">
@@ -138,19 +138,12 @@
                             </p>
                         </div>
 
-                        {{-- TOMBOL AKSI PINJAM --}}
-                        <div class="d-grid gap-2">
+                        {{-- TOMBOL AWAL: PINJAM BUKU --}}
+                        <div class="d-grid gap-2" id="box-tombol-pinjam">
                             @if($detailBuku->stok > 0)
-                                <form action="{{ route('peminjaman.store') }}" method="POST">
-                                    @csrf
-                                    {{-- Mengambil ID siswa secara otomatis berdasarkan nama user yang sedang login --}}
-                                    <input type="hidden" name="siswa_id" value="{{ optional(\App\Models\SiswaModel::where('nama_lengkap', Auth::user()->name)->first())->id }}">
-                                    <input type="hidden" name="buku_id" value="{{ $detailBuku->id }}">
-                                    <input type="hidden" name="jumlah" value="1">
-                                    <button type="submit" class="btn btn-dark fw-bold py-2 w-100" onclick="return confirm('Yakin ingin meminjam buku ini?')">
-                                        PINJAM BUKU
-                                    </button>
-                                </form>
+                                <button type="button" class="btn btn-dark fw-bold py-2 w-100" onclick="tampilkanFormPinjam()">
+                                    PINJAM BUKU
+                                </button>
                             @else
                                 <button type="button" class="btn btn-secondary fw-bold py-2 w-100" disabled>
                                     STOK HABIS
@@ -161,6 +154,43 @@
                                 Kembali
                             </a>
                         </div>
+
+                        {{-- CARD FORM PINJAM (Awalnya disembunyikan, muncul jika tombol PINJAM BUKU diklik) --}}
+                        <div id="card-form-pinjam" class="card border mt-3 bg-light p-3" style="display: none;">
+                            <h6 class="fw-bold mb-2 text-dark">Form Peminjaman Buku</h6>
+                            <form action="{{ route('peminjaman.store') }}" method="POST">
+                                @csrf
+                                <input type="hidden" name="siswa_id" value="{{ optional(\App\Models\SiswaModel::where('nama_lengkap', Auth::user()->name)->first())->id }}">
+                                <input type="hidden" name="buku_id" value="{{ $detailBuku->id }}">
+
+                                {{-- Input Jumlah dengan Tombol + - --}}
+                                <div class="mb-2 text-start">
+                                    <label class="form-label fw-bold small text-muted">Jumlah Pinjam:</label>
+                                    <div class="input-group input-group-sm">
+                                        <button type="button" class="btn btn-outline-secondary" onclick="kurangiJumlah()">-</button>
+                                        <input type="number" id="input-jumlah-buku" name="jumlah" class="form-control text-center" value="1" min="1" max="{{ $detailBuku->stok }}" readonly>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="tambahJumlah({{ $detailBuku->stok }})">+</button>
+                                    </div>
+                                    <small class="text-muted" style="font-size: 0.7rem;">Maksimal: {{ $detailBuku->stok }} eksemplar</small>
+                                </div>
+
+                                {{-- Input Tanggal Kembali --}}
+                                <div class="mb-3 text-start">
+                                    <label class="form-label fw-bold small text-muted">Tanggal Pengembalian:</label>
+                                    <input type="date" name="tanggal_kembali" class="form-control form-control-sm" min="{{ date('Y-m-d') }}" required>
+                                </div>
+
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-dark btn-sm fw-bold w-100" onclick="return confirm('Konfirmasi pinjam buku ini?')">
+                                        Konfirmasi Pinjam
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="sembunyikanFormPinjam()">
+                                        Batal
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
                     @else
                         <p class="text-muted text-center mb-0">Pilih buku untuk melihat detail.</p>
                     @endif
@@ -170,4 +200,33 @@
 
     </div>
 </div>
+
+{{-- SCRIPT JAVASCRIPT UNTUK INTERAKSI TOMBOL FORM PINJAM --}}
+<script>
+    function tampilkanFormPinjam() {
+        document.getElementById('box-tombol-pinjam').style.display = 'none';
+        document.getElementById('card-form-pinjam').style.display = 'block';
+    }
+
+    function sembunyikanFormPinjam() {
+        document.getElementById('card-form-pinjam').style.display = 'none';
+        document.getElementById('box-tombol-pinjam').style.display = 'grid';
+    }
+
+    function tambahJumlah(maxStok) {
+        let input = document.getElementById('input-jumlah-buku');
+        let val = parseInt(input.value);
+        if (val < maxStok) {
+            input.value = val + 1;
+        }
+    }
+
+    function kurangiJumlah() {
+        let input = document.getElementById('input-jumlah-buku');
+        let val = parseInt(input.value);
+        if (val > 1) {
+            input.value = val - 1;
+        }
+    }
+</script>
 @endsection

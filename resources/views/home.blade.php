@@ -220,8 +220,8 @@
                                         @forelse ($peminjamanAktif ?? [] as $item)
                                             <tr>
                                                 <td>{{ $item->buku->judul }}</td>
-                                                <td>{{ $item->tanggal_peminjaman->format('d M Y') }}</td>
-                                                <td>{{ $item->tanggal_kembali->format('d M Y') }}</td>
+                                                <td>{{ $item->tanggal_peminjaman ? \Carbon\Carbon::parse($item->tanggal_peminjaman)->format('d/m/Y') : '-' }}</td>
+                                                <td>{{ $item->tanggal_kembali ? \Carbon\Carbon::parse($item->tanggal_kembali)->format('d/m/Y H:i:s') : '-' }}</td>
                                                 <td>{{ ucfirst($item->status) }}</td>
                                                 <td>Rp {{ number_format($item->denda ?? 0, 0, ',', '.') }}</td>
                                             </tr>

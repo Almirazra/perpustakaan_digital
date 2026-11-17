@@ -42,6 +42,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/siswa/notifikasi', [NotifikasiController::class, 'indexSiswa'])->name('siswa.notifikasi.index');
 
     Route::get('/siswa/peminjaman', [PeminjamanController::class, 'peminjamanSiswa'])->name('siswa.peminjaman.index');
+    Route::patch('/siswa/peminjaman/{id}/ajukan-kembali', [PeminjamanController::class, 'ajukanKembali'])
+    ->name('siswa.peminjaman.ajukan-kembali');
+    Route::patch('/peminjaman/{id}/konfirmasi', [PeminjamanController::class, 'konfirmasiPengembalian'])
+    ->name('peminjaman.konfirmasi');
     Route::get('/siswa/riwayat', [PeminjamanController::class, 'riwayatSiswa'])->name('siswa.riwayat.index'); // (Opsional jika nanti mau buat riwayat)
 
     // Rute kartu dan resource siswa di bawahnya

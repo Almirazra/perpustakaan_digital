@@ -55,7 +55,7 @@
                             <td class="text-center">{{ $buku->firstItem() + $index }}</td>
                             <td class="text-center">
                                 @if($item->cover)
-                                    <img src="{{ asset('storage/' . $item->cover) }}" alt="Cover" style="width: 40px; height: 50px; object-fit: contain;" class="rounded border">
+                                    <img src="{{ asset('storage/' . $item->cover) }}" alt="Cover {{ $item->judul }}" style="width: 40px; height: 50px; object-fit: contain;" class="rounded border">
                                 @else
                                     <span class="text-muted small">No Cover</span>
                                 @endif

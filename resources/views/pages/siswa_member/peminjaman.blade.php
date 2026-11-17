@@ -36,6 +36,7 @@
                                 <th>Tanggal Pinjam</th>
                                 <th>Jatuh Tempo</th>
                                 <th>Status / Denda</th>
+                                <th class="text-center pe-4">Aksi (Pengembalian)</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -75,6 +76,21 @@
                                             <div class="text-muted small">Aman</div>
                                         @endif
                                     </td>
+                                    <td class="text-center pe-4">
+                                        {{-- Cek apakah statusnya sudah pending --}}
+                                        @if(isset($item->status) && $item->status == 'pending')
+                                            <span class="badge bg-secondary px-3 py-2">Pending (Menunggu Admin)</span>
+                                        @else
+                                            {{-- Tombol centang untuk mengajukan pengembalian --}}
+                                            <form action="{{ route('siswa.peminjaman.ajukan-kembali', $item->id) }}" method="POST" onsubmit="return confirm('Yakin ingin mengembalikan buku ini?');">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit" class="btn btn-success btn-sm px-3" title="Ajukan Pengembalian Buku">
+                                                    <i class="fas fa-check"></i> Kembalikan
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -87,7 +103,7 @@
     <!-- CARD 2: STATUS BUKU SEDANG DIPINJAM SISWA LAIN (TRANSPARANSI) -->
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-header bg-secondary text-white py-3 d-flex justify-content-between align-items-center">
-            <span class="fw-semibold"><i class="fas id-card me-2"></i>Status Peminjaman Siswa Lain (Transparansi Buku Keluar)</span>
+            <span class="fw-semibold"><i class="fas fa-id-card me-2"></i>Status Peminjaman Siswa Lain (Transparansi Buku Keluar)</span>
             <span class="badge bg-dark">{{ $pinjamanLain->count() }} Buku</span>
         </div>
         <div class="card-body p-0">

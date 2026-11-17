@@ -2,23 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\PeminjamanModel as PeminjamanModel;
+use App\Models\PeminjamanModel;
+use App\Models\PengembalianModel;
 use App\Models\SiswaModel;
 use App\Models\BukuModel;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
 class PeminjamanController extends Controller
 {
-    // Menampilkan daftar data peminjaman
+    // (Admin) Menampilkan daftar data peminjaman & pengajuan pending
     public function index()
     {
         $peminjamans = PeminjamanModel::with(['siswa', 'buku', 'pengembalian'])->latest()->get();
         return view('pages.peminjaman.index', compact('peminjamans'));
     }
 
-    // Menampilkan form tambah peminjaman
+    // (Admin) Menampilkan form tambah peminjaman
     public function create()
     {
         $siswas = SiswaModel::all();
@@ -26,7 +28,7 @@ class PeminjamanController extends Controller
         return view('pages.peminjaman.create', compact('siswas', 'bukus'));
     }
 
-    // Menyimpan data peminjaman baru
+    // (Admin) Menyimpan data peminjaman baru
     public function store(Request $request)
     {
         $request->validate([
@@ -46,27 +48,24 @@ class PeminjamanController extends Controller
                 'siswa_id' => $request->siswa_id,
                 'buku_id' => $request->buku_id,
                 'tanggal_peminjaman' => now(),
-                'tanggal_kembali' => now()->addDays(config('perpustakaan.durasi_pinjam_hari')), // default 7 hari
+                'tanggal_pengembalian' => now()->addDays(config('perpustakaan.durasi_pinjam_hari', 7)),
                 'jumlah' => $request->jumlah,
                 'status' => 'dipinjam',
             ]);
             $buku->decrement('stok', $request->jumlah);
         });
 
-        // Cek apakah yang login adalah siswa atau bukan
         $user = Auth::user();
         $siswaCek = SiswaModel::where('nama_lengkap', $user->name)->first();
 
         if ($siswaCek || $user->role === 'siswa') {
-            // Jika siswa, arahkan langsung ke halaman "Peminjaman Aktif Saya"
             return redirect()->route('siswa.peminjaman.index')->with('success', 'Buku berhasil dipinjam!');
         }
 
-        // Jika admin yang menambah, arahkan ke halaman kelola admin
         return redirect()->route('peminjaman.index')->with('success', 'Data peminjaman berhasil ditambahkan.');
     }
 
-    // Menghapus data peminjaman
+    // (Admin) Menghapus data peminjaman
     public function destroy(int $id)
     {
         $peminjaman = PeminjamanModel::findOrFail($id);
@@ -75,6 +74,7 @@ class PeminjamanController extends Controller
         return redirect()->route('peminjaman.index')->with('success', 'Data peminjaman berhasil dihapus.');
     }
 
+    // (Siswa) Menampilkan daftar peminjaman aktif milik siswa yang login
     public function peminjamanSiswa()
     {
         $user = Auth::user();
@@ -84,12 +84,11 @@ class PeminjamanController extends Controller
         if ($siswa) {
             $peminjamans = PeminjamanModel::with(['buku', 'pengembalian'])
                 ->where('siswa_id', $siswa->id)
-                ->where('status', 'dipinjam')
+                ->whereIn('status', ['dipinjam', 'pending']) // Hanya tampilkan yang statusnya masih aktif dipinjam atau pending
                 ->latest()
                 ->get();
         }
 
-        // Ambil SEMUA peminjaman aktif dari siswa lain untuk transparansi
         $pinjamanLain = PeminjamanModel::with(['buku', 'siswa'])
             ->where('status', 'dipinjam')
             ->when($siswa, function($query) use ($siswa) {
@@ -101,6 +100,7 @@ class PeminjamanController extends Controller
         return view('pages.siswa_member.peminjaman', compact('peminjamans', 'pinjamanLain'));
     }
 
+    // (Siswa) Menampilkan riwayat peminjaman (yang sudah dikembalikan)
     public function riwayatSiswa()
     {
         $user = Auth::user();
@@ -111,11 +111,72 @@ class PeminjamanController extends Controller
         if ($siswa) {
             $riwayats = PeminjamanModel::with(['buku', 'pengembalian'])
                 ->where('siswa_id', $siswa->id)
-                ->where('status', '!=', 'dipinjam')
+                ->whereIn('status', ['dikembalikan']) // Hanya yang sudah dikonfirmasi admin
                 ->latest()
                 ->get();
         }
 
         return view('pages.siswa_member.riwayat', compact('riwayats'));
+    }
+
+    // (Siswa) Mengajukan pengembalian buku (status berubah jadi 'pending')
+    public function ajukanKembali($id)
+    {
+        $peminjaman = PeminjamanModel::findOrFail($id);
+
+        $peminjaman->update([
+            'status' => 'pending'
+        ]);
+
+        return redirect()->back()->with('success', 'Pengajuan pengembalian berhasil dikirim. Menunggu konfirmasi admin.');
+    }
+
+    // (Admin) Mengonfirmasi pengembalian (status jadi 'dikembalikan', stok bertambah,
+    // dan membuat record di tabel pengembalians supaya muncul di halaman Pengembalian)
+    public function konfirmasiPengembalian($id)
+    {
+        $peminjaman = PeminjamanModel::findOrFail($id);
+
+        // Cegah konfirmasi ganda
+        if ($peminjaman->status === 'dikembalikan') {
+            return redirect()->back()->with('error', 'Buku ini sudah dikembalikan sebelumnya.');
+        }
+
+        DB::transaction(function () use ($peminjaman) {
+            // 1. Hitung keterlambatan & denda (jam diabaikan, bandingkan per tanggal)
+            $tanggalPengembalian = Carbon::now();
+            $tanggalJatuhTempo   = Carbon::parse($peminjaman->tanggal_pengembalian)->startOfDay();
+
+            $keterlambatan = 0;
+            $denda = 0;
+            $statusPengembalian = 'tepat_waktu';
+
+            if ($tanggalPengembalian->copy()->startOfDay()->greaterThan($tanggalJatuhTempo)) {
+                $keterlambatan = (int) $tanggalJatuhTempo->diffInDays($tanggalPengembalian->copy()->startOfDay(), true);
+                $denda = $keterlambatan * config('perpustakaan.denda_per_hari');
+                $statusPengembalian = 'terlambat';
+            }
+
+            // 2. Simpan record ke tabel pengembalians
+            PengembalianModel::create([
+                'peminjaman_id'        => $peminjaman->id,
+                'tanggal_pengembalian' => $tanggalPengembalian,
+                'keterlambatan'        => $keterlambatan,
+                'denda'                => $denda,
+                'status'               => $statusPengembalian,
+            ]);
+
+            // 3. Update status jadi dikembalikan
+            $peminjaman->update([
+                'status' => 'dikembalikan'
+            ]);
+
+            // 4. Kembalikan stok buku
+            $buku = BukuModel::findOrFail($peminjaman->buku_id);
+            $buku->stok += $peminjaman->jumlah;
+            $buku->save();
+        });
+
+        return redirect()->back()->with('success', 'Pengembalian buku berhasil dikonfirmasi.');
     }
 }
