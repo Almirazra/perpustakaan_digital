@@ -27,7 +27,7 @@
         <div id="layoutSidenav">
             <div id="layoutSidenav_nav">
                 {{-- Pengecekan Sidebar sesuai Peran User --}}
-                @if(Auth::user()->role === 'siswa') 
+                @if(Auth::user()->role === 'siswa')
                     @include('layouts.inc.sidebar_siswa')
                 @else
                     @include('layouts.inc.sidebar')

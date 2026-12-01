@@ -1,102 +1,85 @@
 @extends('layouts.app')
 
-@section('content')
-    <div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
-        <div class="col-md-5 col-sm-8 col-12">
+@section('title', 'Login')
 
-            <!-- Bagian Judul -->
-            <div class="text-center mb-5">
-                <h2 class="fw-bold text-dark" style="font-weight: 800;">Perpustakaan Digital</h2>
-                <p class="text-dark">Silakan login untuk melanjutkan</p>
+@push('style')
+    <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+@endpush
+
+@section('content')
+<div class="auth-box">
+    <section class="card" id="login">
+        <div class="brand">
+            <div class="logo">
+                <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7"/></svg>
+            </div>
+            <h1>Perpustakaan Digital</h1>
+            <p>Silakan login untuk melanjutkan</p>
+        </div>
+
+        <form class="body" method="POST" action="{{ route('login') }}">
+            @csrf
+
+            <div class="field @error('email') bad @enderror">
+                <label for="email">{{ __('NIS / Email') }}</label>
+                <div class="ctl">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                    <input id="email" type="text" name="email" value="{{ old('email') }}"
+                        placeholder="Masukkan NIS (siswa) atau email (admin)"
+                        required autocomplete="email" autofocus>
+                </div>
+                <p class="hint">
+                    @error('email') {{ $message }} @enderror
+                </p>
             </div>
 
-            <!-- Form Login -->
-            <form method="POST" action="{{ route('login') }}">
-                @csrf
-
-                <!-- Input NIS / Email -->
-                <div class="mb-4">
-                    <label for="email" class="form-label fw-bold text-dark">{{ __('NIS / Email') }}</label>
-                    {{-- type="text" digunakan agar bisa menerima angka (NIS) atau teks (Email) --}}
-                    <input id="email" type="text"
-                        class="form-control border-dark rounded-0 py-2 @error('email') is-invalid @enderror" name="email"
-                        value="{{ old('email') }}" placeholder="Masukkan NIS (siswa) atau email (admin)" required
-                        autocomplete="email" autofocus>
-
-                    @error('email')
-                        <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                        </span>
-                    @enderror
-                </div>
-
-                <!-- Input Password -->
-                <div class="mb-3">
-                    <label for="password" class="form-label fw-bold text-dark">{{ __('Password') }}</label>
-                    <div class="input-group">
-                        <input id="password" type="password"
-                            class="form-control border-dark rounded-0 py-2 border-end-0 @error('password') is-invalid @enderror"
-                            name="password" placeholder="Masukkan password" required autocomplete="current-password">
-
-                        <!-- Tombol "Lihat" Password -->
-                        <span class="input-group-text bg-white border-dark rounded-0 border-start-0" id="togglePassword"
-                            style="cursor: pointer;">
-                            <span class="text-dark" style="font-size: 0.85rem; font-weight: 500;">Lihat</span>
-                        </span>
-                    </div>
-
-                    @error('password')
-                        <span class="invalid-feedback d-block" role="alert">
-                            <strong>{{ $message }}</strong>
-                        </span>
-                    @enderror
-                </div>
-
-                <!-- Checkbox Ingat Saya -->
-                <div class="mb-4">
-                    <div class="form-check">
-                        <input class="form-check-input border-dark rounded-0" type="checkbox" name="remember" id="remember"
-                            {{ old('remember') ? 'checked' : '' }}>
-                        <label class="form-check-label text-dark" for="remember">
-                            {{ __('Ingat saya') }}
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Tombol Login -->
-                <div class="mb-3">
-                    <button type="submit" class="btn w-100 rounded-0 fw-bold py-2 text-white"
-                        style="background-color: black; border: 2px solid black;">
-                        {{ __('LOGIN') }}
+            <div class="field @error('password') bad @enderror">
+                <label for="password">{{ __('Password') }}</label>
+                <div class="ctl has-eye">
+                    <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                    <input id="password" type="password" name="password"
+                        placeholder="Masukkan password" required autocomplete="current-password">
+                    <button type="button" class="eye" id="togglePassword" aria-label="Lihat password">
+                        <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
                     </button>
                 </div>
+                <p class="hint">
+                    @error('password') {{ $message }} @enderror
+                </p>
+            </div>
 
-                <!-- Link Pendaftaran -->
-                <div class="text-center mt-4" style="font-size: 0.9rem;">
-                    {{-- Pastikan route 'register' tersedia di project Anda --}}
-                    <span class="text-dark">belum punya kartu anggota? </span>
-                    <a href="{{ route('register') }}" class="text-blue text-decoration-none">
-                        daftar disini
-                    </a>
-                </div>
-            </form>
-        </div>
-    </div>
+            <div class="meta">
+                <label class="check">
+                    <input type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
+                    <span>{{ __('Ingat saya') }}</span>
+                </label>
+            </div>
 
-    <!-- Tambahan Script untuk fitur "Lihat" Password -->
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const togglePassword = document.querySelector("#togglePassword");
-            const password = document.querySelector("#password");
+            <button class="btn" type="submit">
+                <span>{{ __('LOGIN') }}</span>
+                <svg class="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
 
-            togglePassword.addEventListener("click", function() {
-                // Toggle type attribute
-                const type = password.getAttribute("type") === "password" ? "text" : "password";
-                password.setAttribute("type", type);
+            <div class="or">atau</div>
 
-                // Toggle text
-                this.querySelector("span").textContent = type === "password" ? "Lihat" : "Tutup";
-            });
-        });
-    </script>
+            <a class="btn ghost" href="{{ route('register') }}">Buat kartu anggota baru</a>
+        </form>
+    </section>
+</div>
 @endsection
+
+@push('script')
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const btn = document.getElementById("togglePassword");
+    const input = document.getElementById("password");
+    if (btn && input) {
+        btn.addEventListener("click", function () {
+            const isPass = input.type === "password";
+            input.type = isPass ? "text" : "password";
+            btn.style.color = isPass ? "var(--focus)" : "";
+        });
+    }
+});
+</script>
+@endpush

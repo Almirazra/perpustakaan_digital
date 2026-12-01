@@ -1,7 +1,9 @@
 @extends('layouts.app')
 
 @section('title', auth()->user()->role === 'admin' ? 'Dashboard' : 'Dashboard Siswa')
-
+@push('style')
+<link href="{{ asset('css/dashboard.css') }}link rel="stylesheet" />
+@endpush
 @section('content')
     @if(auth()->user()->role === 'admin')
         {{-- ========================================================= --}}
