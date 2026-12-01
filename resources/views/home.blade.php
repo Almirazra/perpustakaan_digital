@@ -163,74 +163,111 @@
 
     @else
         {{-- ========================================================= --}}
-        {{-- DASBOR SISWA --}}
+        {{-- DASBOR SISWA (MODERN UI UPGRADE) --}}
         {{-- ========================================================= --}}
         <div class="container-fluid px-4 py-3">
 
-            <!-- Judul Halaman Asli Tanpa Profil/Amplop -->
-            <h1 class="mt-2 mb-4">Dashboard Siswa</h1>
+            <!-- Judul Halaman -->
+            <div class="mb-4">
+                <h1 class="h3 mb-1 text-dark fw-bold">Dashboard Siswa</h1>
+                <p class="text-muted small mb-0">Selamat datang kembali! Pantau aktivitas peminjaman buku perpustakaanmu di sini.</p>
+            </div>
 
-            <!-- 3 Kartu Ringkasan Atas -->
+            <!-- 3 Kartu Ringkasan Atas (Modern & Hover Effect) -->
             <div class="row g-3 mb-4">
+                <!-- Kartu 1: Sedang Dipinjam -->
                 <div class="col-md-4">
-                    <div class="card shadow-sm border border-dark rounded-0 h-100">
-                        <div class="card-body">
-                            <span class="text-muted small">Sedang Dipinjam</span>
-                            <h3 class="fw-bold mt-2 mb-0">{{ $totalDipinjam ?? '0' }} buku</h3>
+                    <div class="card border-0 shadow-sm rounded-4 h-100 card-hover">
+                        <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="text-muted text-uppercase fw-semibold small d-block mb-1">Sedang Dipinjam</span>
+                                <h2 class="fw-bold text-dark mb-0">
+                                    {{ $totalDipinjam ?? '0' }} <span class="fs-6 fw-normal text-muted">buku</span>
+                                </h2>
+                            </div>
+                            <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px;">
+                                <i class="fas fa-book-reader fa-lg"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
+
+                <!-- Kartu 2: Jatuh Tempo Terdekat -->
                 <div class="col-md-4">
-                    <div class="card shadow-sm border border-dark rounded-0 h-100">
-                        <div class="card-body">
-                            <span class="text-muted small">Jatuh Tempo Terdekat</span>
-                            <h3 class="fw-bold mt-2 mb-0">{{ $jatuhTempoTerdekat ?? '-' }}</h3>
+                    <div class="card border-0 shadow-sm rounded-4 h-100 card-hover">
+                        <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="text-muted text-uppercase fw-semibold small d-block mb-1">Jatuh Tempo Terdekat</span>
+                                <h5 class="fw-bold text-dark mb-0 mt-2">
+                                    {{ $jatuhTempoTerdekat ?? '-' }}
+                                </h5>
+                            </div>
+                            <div class="bg-warning bg-opacity-10 text-warning rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px;">
+                                <i class="fas fa-calendar-alt fa-lg"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
+
+                <!-- Kartu 3: Total Denda -->
                 <div class="col-md-4">
-                    <div class="card shadow-sm border border-dark rounded-0 h-100">
-                        <div class="card-body">
-                            <span class="text-muted small">Total Denda</span>
-                            <h3 class="fw-bold mt-2 mb-0">Rp {{ number_format($totalDenda ?? 0, 0, ',', '.') }}</h3>
+                    <div class="card border-0 shadow-sm rounded-4 h-100 card-hover">
+                        <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="text-muted text-uppercase fw-semibold small d-block mb-1">Total Denda</span>
+                                <h3 class="fw-bold text-danger mb-0">
+                                    Rp {{ number_format($totalDenda ?? 0, 0, ',', '.') }}
+                                </h3>
+                            </div>
+                            <div class="bg-light rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px;">
+                                <i class="fas fa-wallet fa-lg text-primary"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Bagian Bawah: Tabel Peminjaman Aktif & Notifikasi -->
+            <!-- Bagian Bawah: Tabel Peminjaman Aktif (Modern Clean Card) -->
             <div class="row g-3">
-                <!-- Tabel Peminjaman Aktif (Kiri) -->
                 <div class="col-lg-12">
-                    <div class="card shadow-sm border border-dark rounded-0 h-100">
-                        <div class="card-header bg-white border-bottom border-dark py-3">
-                            <h5 class="fw-bold mb-0">Peminjaman Aktif</h5>
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                        <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+                            <h5 class="fw-bold text-dark mb-0"><i class="fas fa-list-ul me-2 text-primary"></i>Peminjaman Aktif</h5>
                         </div>
                         <div class="card-body p-0">
                             <div class="table-responsive">
-                                <table class="table table-bordered align-middle mb-0" style="border-color: #000;">
-                                    <thead class="table-light">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light text-uppercase fs-7 text-muted">
                                         <tr>
-                                            <th>Judul Buku</th>
-                                            <th>Tgl Pinjam</th>
-                                            <th>Jatuh Tempo</th>
-                                            <th>Status</th>
-                                            <th>Denda</th>
+                                            <th class="ps-4 py-3">Judul Buku</th>
+                                            <th class="py-3">Tgl Pinjam</th>
+                                            <th class="py-3">Jatuh Tempo</th>
+                                            <th class="py-3">Status</th>
+                                            <th class="pe-4 py-3">Denda</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         @forelse ($peminjamanAktif ?? [] as $item)
                                             <tr>
-                                                <td>{{ $item->buku->judul }}</td>
+                                                <td class="ps-4 fw-semibold text-dark">{{ $item->buku->judul }}</td>
                                                 <td>{{ $item->tanggal_peminjaman ? \Carbon\Carbon::parse($item->tanggal_peminjaman)->format('d/m/Y') : '-' }}</td>
                                                 <td>{{ $item->tanggal_kembali ? \Carbon\Carbon::parse($item->tanggal_kembali)->format('d/m/Y H:i:s') : '-' }}</td>
-                                                <td>{{ ucfirst($item->status) }}</td>
-                                                <td>Rp {{ number_format($item->denda ?? 0, 0, ',', '.') }}</td>
+                                                <td>
+                                                    <span class="badge bg-success bg-opacity-10 text-success px-2 py-1 rounded-pill">
+                                                        {{ ucfirst($item->status) }}
+                                                    </span>
+                                                </td>
+                                                <td class="pe-4 fw-semibold text-danger">Rp {{ number_format($item->denda ?? 0, 0, ',', '.') }}</td>
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="5" class="text-center py-4 text-muted">
-                                                    Belum ada buku yang sedang dipinjam. Yuk, pinjam buku di menu <strong>Buku</strong>!
+                                                <td colspan="5" class="text-center py-5">
+                                                    <div class="mb-3 text-muted opacity-50">
+                                                        <i class="fas fa-books fa-3x"></i>
+                                                    </div>
+                                                    <h6 class="fw-bold text-dark">Belum ada buku yang sedang dipinjam</h6>
+                                                    <p class="text-muted small mb-3">Yuk, jelajahi daftar dan pinjam buku favoritmu di menu Buku!</p>
+                                                    <a href="{{ route('siswa.buku.index') }}" class="btn btn-primary btn-sm rounded-pill px-4 shadow-sm">Pinjam Buku Sekarang</a>
                                                 </td>
                                             </tr>
                                         @endforelse
@@ -242,6 +279,17 @@
                 </div>
             </div>
         </div>
+
+        <!-- CSS Pendukung Efek Hover Kartu -->
+        <style>
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.08) !important;
+            }
+        </style>
     @endif
 @endsection
 

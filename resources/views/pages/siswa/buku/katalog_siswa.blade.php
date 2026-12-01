@@ -160,7 +160,7 @@
                             <h6 class="fw-bold mb-2 text-dark">Form Peminjaman Buku</h6>
                             <form action="{{ route('peminjaman.store') }}" method="POST">
                                 @csrf
-                                <input type="hidden" name="siswa_id" value="{{ optional(\App\Models\SiswaModel::where('nama_lengkap', Auth::user()->name)->first())->id }}">
+                                <input type="hidden" name="siswa_id" value="{{ $siswaId ?? '' }}">
                                 <input type="hidden" name="buku_id" value="{{ $detailBuku->id }}">
 
                                 {{-- Input Jumlah dengan Tombol + - --}}

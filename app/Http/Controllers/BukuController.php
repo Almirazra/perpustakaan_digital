@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\BukuModel;
 use App\Models\KategoriModel;
+use App\Models\SiswaModel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class BukuController extends Controller
@@ -36,7 +38,14 @@ class BukuController extends Controller
             $detailBuku = $buku->first();
         }
 
-        return view('pages.siswa.buku.katalog_siswa', compact('buku', 'kategori', 'detailBuku'));
+        // Mengambil ID Siswa yang sedang login
+        $siswa = null;
+        if (Auth::check()) {
+            $siswa = SiswaModel::where('nama_lengkap', Auth::user()->name)->first();
+        }
+        $siswaId = $siswa ? $siswa->id : null;
+
+        return view('pages.siswa.buku.katalog_siswa', compact('buku', 'kategori', 'detailBuku', 'siswaId'));
     }
 
     // --- HALAMAN DETAIL BUKU SISWA (Terpisah) ---
