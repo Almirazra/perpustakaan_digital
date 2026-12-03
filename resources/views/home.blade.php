@@ -134,14 +134,17 @@
                                 </thead>
                                 <tbody>
                                     @forelse ($transaksiTerbaru as $t)
-                                        @php
-                                            if ($t->status === 'dikembalikan') {
-                                                $label = 'Dikembalikan'; $kelas = 'bg-success';
-                                            } elseif ($t->tanggal_kembali->lt(today())) {
-                                                $label = 'Terlambat'; $kelas = 'bg-danger';
-                                            } else {
-                                                $label = 'Dipinjam'; $kelas = 'bg-warning text-dark';
-                                            }
+                                    @php
+                                    if ($t->status === 'dikembalikan') {
+                                         $label = 'Dikembalikan';
+                                         $kelas = 'bg-success';
+                                      } elseif ($t->tanggal_kembali?->lt(today())) {
+                                         $label = 'Terlambat';
+                                         $kelas = 'bg-danger';
+                                         } else {
+                                         $label = 'Dipinjam';
+                                         $kelas = 'bg-warning text-dark';
+                                           }
                                         @endphp
                                         <tr>
                                             <td>{{ $loop->iteration }}</td>
@@ -253,7 +256,7 @@
                                                 <td>{{ $item->tanggal_peminjaman ? \Carbon\Carbon::parse($item->tanggal_peminjaman)->format('d/m/Y') : '-' }}</td>
                                                 <td>{{ $item->tanggal_kembali ? \Carbon\Carbon::parse($item->tanggal_kembali)->format('d/m/Y H:i:s') : '-' }}</td>
                                                 <td>
-                                                    <span class="badge bg-success bg-opacity-10 text-success px-2 py-1 rounded-pill">
+                                                    <span class="badge bg-success text-white px-2 py-1 rounded-pill">
                                                         {{ ucfirst($item->status) }}
                                                     </span>
                                                 </td>

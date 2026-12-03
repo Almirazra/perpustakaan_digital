@@ -1,5 +1,12 @@
 @extends('layouts.app')
 
+@php
+    $maxHariPinjam = (int) config('perpustakaan.durasi_pinjam_hari', 7);
+    $minTanggalKembali = now()->toDateString();
+    $maxTanggalKembali = now()->addDays($maxHariPinjam)->toDateString();
+    $bukaFormPinjam = $errors->has('tanggal_kembali') || $errors->has('jumlah');
+@endphp
+
 @section('content')
 <div class="container-fluid px-4 py-4">
     <div class="row g-4">
@@ -155,8 +162,8 @@
                             </a>
                         </div>
 
-                        {{-- CARD FORM PINJAM (Awalnya disembunyikan, muncul jika tombol PINJAM BUKU diklik) --}}
-                        <div id="card-form-pinjam" class="card border mt-3 bg-light p-3" style="display: none;">
+                        {{-- CARD FORM PINJAM --}}
+                        <div id="card-form-pinjam" class="card border mt-3 bg-light p-3" style="display: {{ $bukaFormPinjam ? 'block' : 'none' }};">
                             <h6 class="fw-bold mb-2 text-dark">Form Peminjaman Buku</h6>
                             <form action="{{ route('peminjaman.store') }}" method="POST">
                                 @csrf
@@ -168,7 +175,7 @@
                                     <label class="form-label fw-bold small text-muted">Jumlah Pinjam:</label>
                                     <div class="input-group input-group-sm">
                                         <button type="button" class="btn btn-outline-secondary" onclick="kurangiJumlah()">-</button>
-                                        <input type="number" id="input-jumlah-buku" name="jumlah" class="form-control text-center" value="1" min="1" max="{{ $detailBuku->stok }}" readonly>
+                                        <input type="number" id="input-jumlah-buku" name="jumlah" class="form-control text-center" value="{{ old('jumlah', 1) }}" min="1" max="{{ $detailBuku->stok }}" readonly>
                                         <button type="button" class="btn btn-outline-secondary" onclick="tambahJumlah({{ $detailBuku->stok }})">+</button>
                                     </div>
                                     <small class="text-muted" style="font-size: 0.7rem;">Maksimal: {{ $detailBuku->stok }} eksemplar</small>
@@ -176,8 +183,23 @@
 
                                 {{-- Input Tanggal Kembali --}}
                                 <div class="mb-3 text-start">
-                                    <label class="form-label fw-bold small text-muted">Tanggal Pengembalian:</label>
-                                    <input type="date" name="tanggal_kembali" class="form-control form-control-sm" min="{{ date('Y-m-d') }}" required>
+                                    <label for="tanggal_kembali" class="form-label fw-bold small text-muted">Tanggal Pengembalian:</label>
+                                    <input
+                                        type="date"
+                                        id="tanggal_kembali"
+                                        name="tanggal_kembali"
+                                        class="form-control form-control-sm @error('tanggal_kembali') is-invalid @enderror"
+                                        value="{{ old('tanggal_kembali', $maxTanggalKembali) }}"
+                                        min="{{ $minTanggalKembali }}"
+                                        max="{{ $maxTanggalKembali }}"
+                                        required
+                                    >
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.72rem;">
+                                        Maksimal {{ $maxHariPinjam }} hari (s.d. {{ \Carbon\Carbon::parse($maxTanggalKembali)->format('d/m/Y') }}).
+                                    </small>
+                                    @error('tanggal_kembali')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
 
                                 <div class="d-flex gap-2">
@@ -190,7 +212,6 @@
                                 </div>
                             </form>
                         </div>
-
                     @else
                         <p class="text-muted text-center mb-0">Pilih buku untuk melihat detail.</p>
                     @endif
@@ -212,6 +233,13 @@
         document.getElementById('card-form-pinjam').style.display = 'none';
         document.getElementById('box-tombol-pinjam').style.display = 'grid';
     }
+
+    @if($bukaFormPinjam)
+        document.addEventListener('DOMContentLoaded', function () {
+            const boxTombol = document.getElementById('box-tombol-pinjam');
+            if (boxTombol) boxTombol.style.display = 'none';
+        });
+    @endif
 
     function tambahJumlah(maxStok) {
         let input = document.getElementById('input-jumlah-buku');

@@ -11,12 +11,20 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class PengembalianModel extends Model
 {
     use MencatatAktivitas;
+
     protected $table = 'pengembalians';
+
     protected $fillable = [
-        'peminjaman_id', 'tanggal_pengembalian',
-        'keterlambatan', 'denda', 'status',
+        'peminjaman_id',
+        'tanggal_pengembalian',
+        'keterlambatan',
+        'denda',
+        'status',
     ];
-    protected $casts = ['tanggal_pengembalian' => 'date'];
+
+    protected $casts = [
+        'tanggal_pengembalian' => 'datetime',
+    ];
 
     public function peminjaman(): BelongsTo
     {
@@ -28,7 +36,8 @@ class PengembalianModel extends Model
     {
         return $this->hasOne(DendaModel::class, 'pengembalian_id');
     }
-     public function deskripsiLog(string $aksi): ?string
+
+    public function deskripsiLog(string $aksi): ?string
     {
         if ($aksi !== 'tambah') {
             return null;
@@ -36,7 +45,9 @@ class PengembalianModel extends Model
 
         $p     = $this->peminjaman;
         $telat = $this->keterlambatan > 0 ? " (terlambat {$this->keterlambatan} hari)" : '';
+        $siswa = $p?->siswa?->nama_lengkap ?? 'Siswa';
+        $buku  = $p?->buku?->judul ?? 'Buku';
 
-        return "{$p->siswa->nama_lengkap} mengembalikan \"{$p->buku->judul}\"{$telat}";
+        return "{$siswa} mengembalikan \"{$buku}\"{$telat}";
     }
 }

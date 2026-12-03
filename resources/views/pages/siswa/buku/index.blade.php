@@ -105,9 +105,9 @@
                     {{-- Form/Tombol Pinjam Buku --}}
                     @if($detailBuku->stok > 0)
                         <form action="{{ route('siswa.store') }}" method="POST">
-                            @csrf
-                            <input type="hidden" name="buku_id" value="{{ $detailBuku->id }}">
-                            <button type="submit" class="btn btn-dark w-100 fw-bold mb-2 py-2">PINJAM BUKU</button>
+                        @csrf
+                        <input type="hidden" name="buku_id" value="{{ $detailBuku->id }}">
+                        <button type="submit" class="btn btn-dark w-100 fw-bold mb-2 py-2">PINJAM BUKU</button>
                         </form>
                     @else
                         <button class="btn btn-secondary w-100 fw-bold mb-2 py-2" disabled>STOK HABIS</button>
