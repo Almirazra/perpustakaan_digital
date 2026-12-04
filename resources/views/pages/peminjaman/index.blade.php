@@ -34,24 +34,26 @@
                 <tbody>
                     @foreach ($peminjamans as $p)
                         @php
-
-                        // Amankan dengan pengecekan apakah tanggalnya ada atau tidak
-                        $tglJatuhTempo = $p->tanggal_pengembalian ? \Carbon\Carbon::parse($p->tanggal_pengembalian) : null;
-                        $terlambat = $tglJatuhTempo ? now()->gt($tglJatuhTempo) : false;
+                            $tglJatuhTempo = $p->tanggal_kembali
+                                ? \Carbon\Carbon::parse($p->tanggal_kembali)->startOfDay()
+                                : null;
+                            $terlambat = $tglJatuhTempo && !in_array($p->status, ['dikembalikan', 'pending'])
+                                ? now()->startOfDay()->greaterThan($tglJatuhTempo)
+                                : false;
                         @endphp
                         <tr>
                             <td>{{ $loop->iteration }}</td>
-                            <td>{{ $p->siswa->nama_lengkap }}</td>
-                            <td>{{ $p->buku->judul }}</td>
+                            <td>{{ optional($p->siswa)->nama_lengkap ?? '-' }}</td>
+                            <td>{{ optional($p->buku)->judul ?? '-' }}</td>
                             <td>{{ $p->tanggal_peminjaman ? \Carbon\Carbon::parse($p->tanggal_peminjaman)->format('d/m/Y') : '-' }}</td>
-                            <td>{{ $p->tanggal_kembali ? \Carbon\Carbon::parse($p->tanggal_kembali)->format('d/m/Y H:i:s') : '-' }}</td>
+                            <td>{{ $p->tanggal_kembali ? \Carbon\Carbon::parse($p->tanggal_kembali)->format('d/m/Y') : '-' }}</td>
                             <td>{{ $p->jumlah }}</td>
                             <td>
                                 @if ($p->status === 'dikembalikan')
                                     <span class="badge bg-success">Dikembalikan</span>
                                 @elseif ($p->status === 'pending')
                                     <span class="badge bg-secondary text-white">Menunggu Konfirmasi</span>
-                                @elseif ($terlambat)
+                                @elseif ($terlambat || $p->status === 'terlambat')
                                     <span class="badge bg-danger">Terlambat</span>
                                 @else
                                     <span class="badge bg-warning text-dark">Dipinjam</span>
@@ -75,7 +77,7 @@
                                 @else
                                     <button type="button" class="btn btn-outline-danger btn-sm btn-hapus"
                                             data-url="{{ route('peminjaman.destroy', $p) }}"
-                                            data-nama="{{ $p->siswa->nama_lengkap }}">
+                                            data-nama="{{ optional($p->siswa)->nama_lengkap ?? 'Data ini' }}">
                                         Hapus
                                     </button>
                                 @endif

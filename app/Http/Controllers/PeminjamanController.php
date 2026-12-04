@@ -48,7 +48,7 @@ class PeminjamanController extends Controller
                 'siswa_id' => $request->siswa_id,
                 'buku_id' => $request->buku_id,
                 'tanggal_peminjaman' => now(),
-                'tanggal_pengembalian' => now()->addDays(config('perpustakaan.durasi_pinjam_hari', 7)),
+                'tanggal_kembali' => now()->addDays(config('perpustakaan.durasi_pinjam_hari', 7)),
                 'jumlah' => $request->jumlah,
                 'status' => 'dipinjam',
             ]);
@@ -144,15 +144,15 @@ class PeminjamanController extends Controller
 
         DB::transaction(function () use ($peminjaman) {
             // 1. Hitung keterlambatan & denda (jam diabaikan, bandingkan per tanggal)
-            $tanggalPengembalian = Carbon::now();
-            $tanggalJatuhTempo   = Carbon::parse($peminjaman->tanggal_pengembalian)->startOfDay();
+            $tanggalKembali = Carbon::now();
+            $tanggalJatuhTempo   = Carbon::parse($peminjaman->tanggal_kembali)->startOfDay();
 
             $keterlambatan = 0;
             $denda = 0;
             $statusPengembalian = 'tepat_waktu';
 
-            if ($tanggalPengembalian->copy()->startOfDay()->greaterThan($tanggalJatuhTempo)) {
-                $keterlambatan = (int) $tanggalJatuhTempo->diffInDays($tanggalPengembalian->copy()->startOfDay(), true);
+            if ($tanggalKembali->copy()->startOfDay()->greaterThan($tanggalJatuhTempo)) {
+                $keterlambatan = (int) $tanggalJatuhTempo->diffInDays($tanggalKembali->copy()->startOfDay(), true);
                 $denda = $keterlambatan * config('perpustakaan.denda_per_hari');
                 $statusPengembalian = 'terlambat';
             }
@@ -160,7 +160,7 @@ class PeminjamanController extends Controller
             // 2. Simpan record ke tabel pengembalians
             PengembalianModel::create([
                 'peminjaman_id'        => $peminjaman->id,
-                'tanggal_pengembalian' => $tanggalPengembalian,
+                'tanggal_pengembalian'      => $tanggalKembali,
                 'keterlambatan'        => $keterlambatan,
                 'denda'                => $denda,
                 'status'               => $statusPengembalian,

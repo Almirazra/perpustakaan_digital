@@ -1,0 +1,40 @@
+/* =====================================================
+   FILE 1 dari 2: GLOBAL
+   Tempel di AKHIR file CSS utama (yang berisi :root { --c-mist ... }).
+   Berlaku di semua halaman.
+   ===================================================== */
+
+.container-fluid h1 { color: var(--c-ink); font-weight: 600; letter-spacing: -.01em; }
+.text-muted { color: #5d6e7e !important; }          /* lebih terbaca di latar mist */
+
+.card { overflow: hidden; box-shadow: 0 1px 2px rgba(62, 74, 86, .06); }
+.badge { font-weight: 600; letter-spacing: .02em; }
+
+/* tombol hitam -> ink, dengan hover yang halus */
+.btn-dark {
+    --bs-btn-bg: var(--c-ink);
+    --bs-btn-border-color: var(--c-ink);
+    --bs-btn-hover-bg: #2F3943;
+    --bs-btn-hover-border-color: #2F3943;
+    --bs-btn-active-bg: #2F3943;
+    --bs-btn-active-border-color: #2F3943;
+    --bs-btn-focus-shadow-rgb: 62, 74, 86;
+    transition: background-color .2s ease, transform .15s ease, box-shadow .2s ease;
+}
+.btn-dark:hover  { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(62, 74, 86, .25); }
+.btn-dark:active { transform: translateY(1px); box-shadow: none; }
+
+/* sidebar: ikon selebar sama supaya teks menu rata */
+.sb-sidenav-dark .sb-sidenav-menu .nav-link .sb-nav-link-icon {
+    display: inline-flex; justify-content: center; align-items: center;
+    width: 1.5rem; padding-right: 0; margin-right: .6rem;
+}
+.sb-sidenav-dark .sb-sidenav-menu .nav-link { transition: color .2s ease, background-color .2s ease; }
+.sb-sidenav-dark .sb-sidenav-menu .nav-link:hover { background-color: rgba(230, 210, 194, .08); }
+
+.sb-topnav .navbar-nav .nav-link { transition: color .2s ease, transform .15s ease; }
+.sb-topnav .navbar-nav .nav-link:hover { transform: translateY(-1px); }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
