@@ -2,7 +2,7 @@
 
 @section('title', auth()->user()->role === 'admin' ? 'Dashboard' : 'Dashboard Siswa')
 @push('style')
-<link href="{{ asset('css/dashboard.css') }}link rel="stylesheet" />
+<link href="{{ asset('css/dashboard.css') }}" rel="stylesheet" />
 @endpush
 @section('content')
     @if(auth()->user()->role === 'admin')
@@ -83,7 +83,7 @@
                                         <div class="flex-grow-1">
                                             <div class="small">{{ $a->deskripsi }}</div>
                                             <div class="text-muted" style="font-size:.75rem">
-                                                {{ $a->user->name ?? 'Sistem' }} &middot; {{ $a->created_at->diffForHumans() }}
+                                                {{ $a->user->name ?? 'Sistem' }} &middot; {{ $a->created_at ? \Carbon\Carbon::parse($a->created_at)->diffForHumans() : '' }}
                                             </div>
                                         </div>
                                     </li>
@@ -106,11 +106,11 @@
                         </div>
                         <ul class="list-group list-group-flush">
                             @forelse ($daftarDenda as $d)
-                                @php $p = $d->pengembalian->peminjaman; @endphp
+                                @php $p = $d->pengembalian?->peminjaman; @endphp
                                 <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
                                     <span>
-                                        {{ $p->siswa->nama_lengkap }}
-                                        <span class="text-muted">- {{ Str::limit($p->buku->judul, 22) }}</span>
+                                        {{ $p?->siswa?->nama_lengkap ?? 'Siswa Terhapus' }}
+                                        <span class="text-muted">- {{ Str::limit($p?->buku?->judul ?? 'Buku Terhapus', 22) }}</span>
                                     </span>
                                     <strong class="text-nowrap">Rp{{ number_format($d->jumlah, 0, ',', '.') }}</strong>
                                 </li>
@@ -134,23 +134,26 @@
                                 </thead>
                                 <tbody>
                                     @forelse ($transaksiTerbaru as $t)
-                                    @php
-                                    if ($t->status === 'dikembalikan') {
-                                         $label = 'Dikembalikan';
-                                         $kelas = 'bg-success';
-                                      } elseif ($t->tanggal_kembali?->lt(today())) {
-                                         $label = 'Terlambat';
-                                         $kelas = 'bg-danger';
-                                         } else {
-                                         $label = 'Dipinjam';
-                                         $kelas = 'bg-warning text-dark';
-                                           }
+                                        @php
+                                            $tglKembali = $t->tanggal_kembali ? \Carbon\Carbon::parse($t->tanggal_kembali) : null;
+                                            $tglPinjam  = $t->tanggal_peminjaman ? \Carbon\Carbon::parse($t->tanggal_peminjaman) : null;
+
+                                            if ($t->status === 'dikembalikan') {
+                                                $label = 'Dikembalikan';
+                                                $kelas = 'bg-success';
+                                            } elseif ($tglKembali && $tglKembali->lt(today())) {
+                                                $label = 'Terlambat';
+                                                $kelas = 'bg-danger';
+                                            } else {
+                                                $label = 'Dipinjam';
+                                                $kelas = 'bg-warning text-dark';
+                                            }
                                         @endphp
                                         <tr>
                                             <td>{{ $loop->iteration }}</td>
-                                            <td>{{ $t->siswa->nama_lengkap }}</td>
-                                            <td>{{ $t->buku->judul }}</td>
-                                            <td>{{ $t->tanggal_peminjaman->format('d M Y') }}</td>
+                                            <td>{{ $t->siswa->nama_lengkap ?? 'Siswa Terhapus' }}</td>
+                                            <td>{{ $t->buku->judul ?? 'Buku Terhapus' }}</td>
+                                            <td>{{ $tglPinjam ? $tglPinjam->format('d M Y') : '-' }}</td>
                                             <td><span class="badge {{ $kelas }}">{{ $label }}</span></td>
                                         </tr>
                                     @empty
@@ -252,11 +255,11 @@
                                     <tbody>
                                         @forelse ($peminjamanAktif ?? [] as $item)
                                             <tr>
-                                                <td class="ps-4 fw-semibold text-dark">{{ $item->buku->judul }}</td>
+                                                <td class="ps-4 fw-semibold text-dark">{{ $item->buku->judul ?? 'Buku Terhapus' }}</td>
                                                 <td>{{ $item->tanggal_peminjaman ? \Carbon\Carbon::parse($item->tanggal_peminjaman)->format('d/m/Y') : '-' }}</td>
                                                 <td>{{ $item->tanggal_kembali ? \Carbon\Carbon::parse($item->tanggal_kembali)->format('d/m/Y H:i:s') : '-' }}</td>
                                                 <td>
-                                                    <span class="badge bg-success text-white px-2 py-1 rounded-pill">
+                                                    <span class="badge bg-success bg-opacity-10 text-success px-2 py-1 rounded-pill">
                                                         {{ ucfirst($item->status) }}
                                                     </span>
                                                 </td>
