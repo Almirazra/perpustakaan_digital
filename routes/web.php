@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\NotifikasiSiswaController;
+use App\Http\Controllers\ProfilController;
 
 Route::redirect('/', '/login');
 
@@ -71,4 +72,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('notifikasi', NotifikasiController::class)
         ->only(['index', 'destroy'])
         ->parameters(['notifikasi' => 'notifikasi']);
+
+    Route::get('/profil', [ProfilController::class, 'index'])->name('profil.index');
+    Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
 });

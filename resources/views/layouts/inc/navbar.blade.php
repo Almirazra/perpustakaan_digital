@@ -51,6 +51,16 @@
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="menuUser">
                     <li><span class="dropdown-item-text small text-muted">Peran: {{ Auth::user()->role }}</span></li>
+
+                    @if(Auth::user()->role === 'siswa')
+                        <li>
+                            <a class="dropdown-item {{ request()->routeIs('profil.*') ? 'active fw-semibold' : '' }}"
+                               href="{{ route('profil.index') }}">
+                                <i class="fas fa-id-badge me-2 text-muted"></i>Profil & Status
+                            </a>
+                        </li>
+                    @endif
+
                     <li><hr class="dropdown-divider" /></li>
                     @if (Route::has('logout'))
                         <li>

@@ -9,6 +9,7 @@
                 Dashboard
             </a>
 
+            <!-- Buku -->
             <a class="nav-link {{ request()->routeIs('siswa.buku*') ? 'active' : '' }}" href="{{ route('siswa.buku.index') }}">
                 <div class="sb-nav-link-icon"><i class="fas fa-book"></i></div>
                 Buku
@@ -27,6 +28,12 @@
             </a>
 
             <div class="sb-sidenav-menu-heading">Akun</div>
+
+            <!-- Profil & Status Keanggotaan -->
+            <a class="nav-link {{ request()->routeIs('profil.*') ? 'active' : '' }}" href="{{ route('profil.index') }}">
+                <div class="sb-nav-link-icon"><i class="fas fa-id-badge"></i></div>
+                Profil & Status
+            </a>
 
             <!-- Keluar / Logout -->
             <a class="nav-link" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
